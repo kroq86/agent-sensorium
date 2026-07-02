@@ -1,0 +1,41 @@
+# Example: .sensorium/sensors.yaml for a YouTube automation project
+# Place this file in your project as .sensorium/sensors.yaml
+# Sensorium loads it automatically alongside built-in sensors.
+
+sensors:
+  - name: youtube_manifest_apply
+    description: Block full manifest apply to YouTube without --dry-run
+    tools: [Bash]
+    action: block
+    patterns:
+      - 'youtube.*--apply'
+      - 'youtube-seo-apply'
+      - 'seo.*apply.*manifest'
+    unless:
+      - '--dry-run'
+    message: |
+      [youtube_manifest_apply] Blocked: YouTube apply without --dry-run.
+      Required sequence:
+        1. Run with --dry-run, review delta
+        2. Run with --delta (field-level only)
+        3. Run with --rollback to capture before/after
+
+  - name: youtube_full_snippet_overwrite
+    description: Detect full snippet overwrite in YouTube apply code (no field delta)
+    on_file_change:
+      - '*youtube*apply*.js'
+      - '*youtube*apply*.ts'
+      - '*youtube*apply*.py'
+      - '*seo*apply*.js'
+    action: block
+    block_if_contains:
+      - 'videos\.update\b.*\bsnippet\b'
+    require_contains:
+      - 'metadata_delta|field_delta|changed_fields|patch_fields'
+      - 'currentHash|etag|precondition'
+    message: |
+      [youtube_full_snippet_overwrite] Blocked: full snippet overwrite detected.
+      Required:
+        - Use field-level delta (metadata_delta / changed_fields)
+        - Include currentHash/etag precondition check
+        - Log rollback before/after

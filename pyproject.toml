@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-sensorium"
+version = "0.1.0"
+description = "Deterministic safety hooks for Claude Code"
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+sensorium = "sensorium.cli:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sensorium"]
+
+[tool.hatch.build]
+include = [
+    "sensorium/**",
+    "sensors.yaml",
+]

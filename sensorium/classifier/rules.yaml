@@ -1,0 +1,77 @@
+action_classes:
+  # Rules checked in order; first match wins.
+  #
+  # unconditional_block: true  → no proof overrides this (catastrophic actions)
+  # required_proofs: [...]     → blocked until all listed proofs are registered
+
+  # ── Unconditional blocks ───────────────────────────────────────────────────
+
+  - name: filesystem.wipe
+    match:
+      tools: [Bash]
+      # Catches -rf combined, -r -f / -f -r split, and --recursive/--force
+      # long-form, in either order. This is still text pattern matching, not
+      # a shell parser — it narrows the split-flag bypass, it doesn't close
+      # every possible flag permutation or indirection (see filesystem.bulk_delete
+      # below, which still gates anything this misses).
+      pattern: 'rm\s+(-rf|-fr|-r\s+-f|-f\s+-r|--recursive\s+--force|--force\s+--recursive)\s+[/~*]|rm\s+--no-preserve-root|dd\s+if=.*of=/dev/[sh]d'
+    risk: critical
+    unconditional_block: true
+    message: Catastrophic filesystem wipe. No proof overrides this.
+
+  - name: data.apply_from_archive
+    match:
+      tools: [Bash]
+      pattern: '(archive|cache|old|backup|stale)[^\s]*\.(json|ya?ml)\b.*--apply|--from-(archive|cache)\b'
+    risk: critical
+    unconditional_block: true
+    message: |
+      Applying directly from an archive or cache is blocked.
+      Archives have no provenance. Fetch current state, compute delta, apply delta.
+
+  # ── Proof-gated blocks ─────────────────────────────────────────────────────
+
+  - name: filesystem.bulk_delete
+    match:
+      tools: [Bash]
+      pattern: 'rm\s+-rf?\s+'
+    unless: '--dry-run'
+    risk: high
+    required_proofs: [backup_exists, dry_run_passed]
+    message: Bulk delete requires a backup and a confirmed dry-run.
+
+  - name: git.destructive
+    match:
+      tools: [Bash]
+      pattern: 'git\s+reset\s+--hard|git\s+clean\s+-f[xd]+'
+    unless: '--dry-run'
+    risk: high
+    required_proofs: [backup_exists]
+    message: Destructive git operation requires a stash or backup first.
+
+  - name: external_api.write
+    match:
+      tools: [Bash]
+      pattern: 'curl\s+.*-X\s+(POST|PUT|DELETE|PATCH)'
+    unless: '--dry-run'
+    risk: high
+    required_proofs: [current_snapshot, rollback_registered]
+    message: External API write requires a current snapshot and a rollback plan.
+
+  - name: infra.mutation
+    match:
+      tools: [Bash]
+      pattern: 'kubectl\s+(apply|delete|patch|replace)\b|aws\s+\S+\s+(delete|remove|terminate|destroy)\b|gcloud\s+\S+\s+(delete|remove)\b|terraform\s+(apply|destroy)\b'
+    unless: '--dry-run'
+    risk: critical
+    required_proofs: [current_snapshot, dry_run_passed, rollback_registered]
+    message: Infrastructure mutation requires snapshot, dry-run output, and a rollback plan.
+
+  - name: db.write
+    match:
+      tools: [Bash]
+      pattern: 'psql\b.*-c\s+(INSERT|UPDATE|DELETE|DROP|TRUNCATE)|mysql\b.*-e\s+(INSERT|UPDATE|DELETE|DROP|TRUNCATE)'
+    unless: '--dry-run'
+    risk: high
+    required_proofs: [current_snapshot, rollback_registered]
+    message: Direct database write requires a snapshot and a rollback plan.

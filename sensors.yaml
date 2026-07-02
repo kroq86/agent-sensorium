@@ -1,0 +1,26 @@
+sensors:
+  # Built-in file-content sensors (PostToolUse checks).
+  # Command-based action classification lives in classifier/rules.yaml.
+  # Project-specific sensors go in .sensorium/sensors.yaml.
+
+  # ── Test contracts ─────────────────────────────────────────────────────────
+
+  - name: test_skip_introduced
+    description: Warn when tests are skipped without an explanation
+    on_file_change:
+      - '*.test.js'
+      - '*.test.ts'
+      - '*.spec.js'
+      - '*.spec.ts'
+      - 'test_*.py'
+      - '*_test.py'
+    action: warn
+    block_if_contains:
+      - '\btest\.skip\b'
+      - '\bxit\s*\('
+      - '\bxdescribe\s*\('
+      - '\bpending\s*\('
+      - '@pytest\.mark\.skip'
+    message: |
+      [test_skip_introduced] Skipped tests detected.
+      Do not skip tests without a linked issue or an explicit reason in the skip message.
