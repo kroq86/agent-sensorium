@@ -1,5 +1,8 @@
 # Sensorium 🧠🛡️
 
+[![PyPI](https://img.shields.io/pypi/v/agent-sensorium.svg)](https://pypi.org/project/agent-sensorium/)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+
 A few months ago, a developer asked Claude to clean up an old repo.
 
 Claude ran `rm -rf tests/ patches/ plan/ ~/`.
@@ -104,6 +107,8 @@ Drop it in, no restart, no config reload — the next tool call picks it up.
 pipx install agent-sensorium
 # or: pip install agent-sensorium
 ```
+
+→ [agent-sensorium on PyPI](https://pypi.org/project/agent-sensorium/)
 
 **Step 2 — wire up Claude Code**
 
