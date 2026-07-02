@@ -6,11 +6,14 @@ build-backend = "hatchling.build"
 name = "agent-sensorium"
 version = "0.1.0"
 description = "Deterministic safety hooks for Claude Code"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
 requires-python = ">=3.10"
 dependencies = [
     "click>=8.0",
     "pyyaml>=6.0",
 ]
+urls = { Homepage = "https://github.com/kroq86/agent-sensorium", Repository = "https://github.com/kroq86/agent-sensorium" }
 
 [project.scripts]
 sensorium = "sensorium.cli:cli"

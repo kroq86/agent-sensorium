@@ -6,6 +6,8 @@ dist/
 build/
 .venv/
 venv/
+.pubvenv/
+.build-venv/
 .sensorium/
 .claude/settings.local.json
 .DS_Store
