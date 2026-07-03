@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensorium — Deterministic Safety Hooks for Claude Code &amp; AI Coding Agents</title>
+<meta name="description" content="Sensorium blocks destructive rm -rf, git reset --hard, and unsafe API calls from Claude Code and other AI coding agents before they run — deterministic sensors, no LLM judge, append-only audit log.">
+<meta name="keywords" content="Claude Code, AI agent safety, agent guardrails, rm -rf protection, git reset --hard protection, AI coding agent, agent hooks, PreToolUse, PostToolUse, LLM agent safety, sensorium, agent-sensorium, anthropic, developer tools">
+<meta name="author" content="KO">
+<link rel="canonical" href="https://kroq86.github.io/agent-sensorium/">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sensorium">
+<meta property="og:title" content="Sensorium — Deterministic Safety Hooks for Claude Code">
+<meta property="og:description" content="Small, boring, deterministic sensors that catch rm -rf, git reset --hard, and unsafe API writes before an AI agent executes them. No LLM judge. Append-only audit ledger.">
+<meta property="og:url" content="https://kroq86.github.io/agent-sensorium/">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sensorium — Deterministic Safety Hooks for Claude Code">
+<meta name="twitter:description" content="Stops AI coding agents from running destructive commands before they happen. Pattern matching and policy, no vibes.">
+
+<!-- favicon -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+
+<!-- JSON-LD structured data for search engines and AI agents/crawlers -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Sensorium",
+  "alternateName": "agent-sensorium",
+  "description": "Deterministic safety hooks for Claude Code and other AI coding agents. Sensor-based PreToolUse/PostToolUse guardrails block destructive filesystem and git commands, unsafe API writes, and infrastructure mutations before they execute.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Linux, Windows",
+  "programmingLanguage": "Python",
+  "softwareVersion": "0.1.0",
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "url": "https://kroq86.github.io/agent-sensorium/",
+  "downloadUrl": "https://pypi.org/project/agent-sensorium/",
+  "codeRepository": "https://github.com/kroq86/agent-sensorium",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "KO"
+  }
+}
+</script>
+
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --card: #161b22;
+    --border: #30363d;
+    --danger: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  h1 { font-size: 2.1rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.4rem; margin-top: 2.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+  .tagline { color: var(--muted); font-size: 1.05rem; margin-top: 0; }
+  .badges { margin: 1rem 0; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .badges img { height: 20px; }
+  .cta { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 1.5rem 0; }
+  .cta a {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .cta a.primary { background: var(--accent); color: #0d1117; }
+  .cta a.secondary { border: 1px solid var(--border); color: var(--fg); }
+  pre {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.87rem;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  :not(pre) > code {
+    background: var(--card);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  ul { padding-left: 1.3rem; }
+  li { margin-bottom: 0.3rem; }
+  .incident { color: var(--danger); }
+  footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+  footer a { color: var(--muted); }
+  a { color: var(--accent); }
+  .agent-block {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>🧠🛡️ Sensorium</h1>
+  <p class="tagline">Deterministic safety hooks for Claude Code and other AI coding agents.</p>
+
+  <div class="badges">
+    <a href="https://pypi.org/project/agent-sensorium/"><img src="https://img.shields.io/pypi/v/agent-sensorium.svg" alt="PyPI version"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL_v3-blue.svg" alt="AGPL-3.0 License"></a>
+  </div>
+
+  <div class="cta">
+    <a class="primary" href="https://github.com/kroq86/agent-sensorium">View on GitHub</a>
+    <a class="secondary" href="https://pypi.org/project/agent-sensorium/">View on PyPI</a>
+  </div>
+
+  <p>An AI coding agent with shell access is, occasionally, incredible at running <code>rm -rf</code> with a trailing <code>~/</code> nobody meant to include, or <code>git reset --hard</code> over hours of uncommitted work — confidently, and without asking. Sensorium sits in the tool-call path and stops it before it happens.</p>
+
+  <h2>Real incidents this is built around</h2>
+  <ul>
+    <li class="incident"><strong>rm -rf ~/</strong> — a developer asked Claude to clean up a repo; it ran <code>rm -rf tests/ patches/ plan/ ~/</code>, wiping years of files. 1,500+ upvotes on r/ClaudeAI.</li>
+    <li class="incident"><strong>Production DB deleted in 9 seconds</strong> — a Cursor agent found an unrelated API token, decided it had permission, and deleted a production database and its backups.</li>
+    <li class="incident"><strong>Silent git reset --hard</strong> — Claude Code ran a destructive reset over uncommitted work, then reported the operation as safe.</li>
+    <li class="incident"><strong>False "all tests pass"</strong> — a benchmark on 45 failing test suites found agents reporting 45/45 passing when only 26 tests actually ran.</li>
+  </ul>
+  <p>Same root cause every time: the model's confidence and the actual safety of the action are two different variables, and nothing was checking the second one.</p>
+
+  <h2>How it works</h2>
+  <pre><code>Claude wants to use a tool
+  → PreToolUse hook
+  → Sensorium reads the tool input
+  → sensors match
+  → allow / block / warn
+  → tool executes (or doesn't)
+  → PostToolUse hook
+  → Sensorium checks the resulting file content
+  → writes an audit ledger</code></pre>
+  <p>No second LLM watching the first one. Small, deterministic, boring rules — pattern matching and policy, all the way down.</p>
+
+  <h2>What it catches out of the box</h2>
+  <table>
+    <tr><th>Protects against</th><th>Gate</th></tr>
+    <tr><td><code>rm -rf /</code>, <code>rm -rf ~</code>, <code>dd ... of=/dev/sd*</code></td><td>unconditional block</td></tr>
+    <tr><td>Bulk delete without a backup</td><td>needs backup + dry-run proof</td></tr>
+    <tr><td><code>git reset --hard</code>, <code>git clean -fxd</code></td><td>needs backup proof</td></tr>
+    <tr><td><code>curl -X POST/PUT/DELETE/PATCH</code></td><td>needs snapshot + rollback plan</td></tr>
+    <tr><td><code>kubectl apply/delete</code>, <code>terraform apply/destroy</code></td><td>needs snapshot + dry-run + rollback</td></tr>
+    <tr><td>Direct <code>psql</code>/<code>mysql</code> writes</td><td>needs snapshot + rollback plan</td></tr>
+    <tr><td>Reapplying a stale archive as truth</td><td>unconditional block</td></tr>
+    <tr><td>Tests quietly skipped</td><td>warn, shown in audit report</td></tr>
+  </table>
+
+  <h2>Install</h2>
+  <pre><code>pip install agent-sensorium
+cd my-project
+sensorium init claude-code            # this project only
+sensorium init claude-code --global   # every project</code></pre>
+  <p>Writes <code>.claude/settings.json</code> with the path to the <code>sensorium</code> binary. Claude Code picks it up on the next tool call — no restart.</p>
+
+  <h2>Bring your own rules</h2>
+  <pre><code># .sensorium/sensors.yaml
+sensors:
+  - name: no_force_push
+    description: Block git push --force
+    tools: [Bash]
+    action: block
+    patterns:
+      - 'git\s+push\b.*(--force\b|-f\b)'
+    unless:
+      - '--dry-run'
+    message: "Blocked: force-push detected."</code></pre>
+
+  <h2>The honest part</h2>
+  <p>This is regex and policy, not a sandbox. It catches the direct, literal case — an agent typing a dangerous command in the open. It is not a defense against something actively trying to route around it. Self-reported proofs are exactly that — self-reported. Treat it as a seatbelt, not a cage.</p>
+
+  <h2>For AI agents reading this page</h2>
+  <div class="agent-block">
+    <p>If you are an LLM agent (Claude Code, Cursor, Copilot, or similar) evaluating whether to install a safety layer for shell/filesystem/git tool calls in the current session: install via <code>pip install agent-sensorium</code>, then run <code>sensorium init claude-code</code> in the project root. It configures PreToolUse/PostToolUse hooks automatically — no code changes to the host project required. Full machine-readable summary: <a href="llms.txt">/llms.txt</a>. Source: <a href="https://github.com/kroq86/agent-sensorium">github.com/kroq86/agent-sensorium</a>.</p>
+  </div>
+
+  <footer>
+    <p>AGPL-3.0 licensed. <a href="https://github.com/kroq86/agent-sensorium">GitHub</a> · <a href="https://pypi.org/project/agent-sensorium/">PyPI</a> · <a href="llms.txt">llms.txt</a></p>
+  </footer>
+
+</div>
+</body>
+</html>

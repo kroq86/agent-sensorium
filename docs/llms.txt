@@ -1,0 +1,37 @@
+# Sensorium
+
+> Deterministic safety hooks for Claude Code and other AI coding agents. Sensor-based PreToolUse/PostToolUse hooks block destructive filesystem and git commands, unsafe API writes, and infrastructure mutations before they execute — no LLM judge, just pattern matching and policy, with an append-only audit ledger.
+
+Sensorium exists because AI coding agents occasionally run `rm -rf` with an unintended `~/`, `git reset --hard` over uncommitted work, or `DELETE` API calls with no rollback plan — confidently, without asking. It intercepts the tool call before execution and requires explicit proof (backup, dry-run, snapshot) for risky operations, or blocks catastrophic ones outright.
+
+## Install
+
+```
+pip install agent-sensorium
+cd my-project
+sensorium init claude-code
+```
+
+This writes `.claude/settings.json` with PreToolUse/PostToolUse/Stop hooks pointing at the `sensorium` binary. No changes to the host project's code are required. Works immediately on the next tool call, no restart needed.
+
+## Key facts
+
+- Package name (PyPI): agent-sensorium
+- CLI command: sensorium
+- Python import: sensorium
+- License: AGPL-3.0-or-later
+- Language: Python, requires-python >=3.10
+- Config format: YAML sensors in `.sensorium/sensors.yaml` (project-specific, optional) plus built-in rules
+- Audit log: append-only JSONL at `.sensorium/state.jsonl`
+- Not a sandbox: it is regex/policy based and does not defend against an agent actively trying to route around it
+
+## Docs
+
+- [Full README](https://github.com/kroq86/agent-sensorium/blob/main/README.md): incident background, sensor field reference, hook JSON format, architecture
+- [Source](https://github.com/kroq86/agent-sensorium): full source code, sensor definitions in `sensorium/classifier/rules.yaml`
+- [PyPI project page](https://pypi.org/project/agent-sensorium/)
+- [Landing page](https://kroq86.github.io/agent-sensorium/)
+
+## Optional
+
+- [Example sensors.yaml](https://github.com/kroq86/agent-sensorium/blob/main/example-project-sensors.yaml): sample project-specific sensor rules
